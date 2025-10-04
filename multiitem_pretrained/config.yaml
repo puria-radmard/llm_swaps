@@ -1,0 +1,26 @@
+# Model configuration
+model_name: "Qwen/Qwen2.5-1.5B"
+use_bf16: true
+
+# LoRA configuration
+lora_rank: 1
+lora_alpha: 16
+lora_dropout: 0.05
+
+# Task configuration
+vonmises_kappa: 4.0
+delay_ms: 1000
+
+# Training configuration
+n_train_trials: 1000
+n_epochs: 3
+batch_size: 4
+K_samples: 1  # Number of samples per trial for Monte Carlo estimation
+learning_rate: 0.0005
+weight_decay: 0.01
+
+# Checkpointing
+save_every_n_epochs: 1
+
+# Random seed
+seed: 42
