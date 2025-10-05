@@ -337,6 +337,7 @@ if __name__ == '__main__':
         
         # Plot every 10 steps
         if step % 10 == 0:
+            # Save LoRA adapter weights
             plt.figure(figsize=(10, 6))
             plt.plot(all_losses, label='Total Loss', alpha=0.7)
             for k in all_detailed_losses:
@@ -349,6 +350,9 @@ if __name__ == '__main__':
             plt.savefig(os.path.join(save_dir, 'loss.png'))
             plt.close()
     
+        # Save every 100 steps
+        if step % 100 == 0:
+            model.save_pretrained(os.path.join(save_dir, "lora"))
+
     print("Training complete!")
-    model.save_pretrained(os.path.join(save_dir, "final_model"))
     print(f"Model saved to {save_dir}")

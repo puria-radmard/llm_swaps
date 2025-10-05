@@ -7,7 +7,7 @@ from peft import PeftModel
 from tqdm import tqdm
 
 # Import from training script
-from multiitem_pretrained.train import (
+from multiitem_pretrained.train_single import (
     OrientationMemoryDataset,
     generate_trial_prompt,
     string_to_orientation
