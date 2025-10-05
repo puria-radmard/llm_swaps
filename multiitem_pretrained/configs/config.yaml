@@ -1,0 +1,27 @@
+# Model configuration
+model_name: "Qwen/Qwen2.5-1.5B"
+# model_name: "meta-llama/Meta-Llama-3.1-8B"
+use_bf16: true
+
+# LoRA configuration
+lora_rank: 4
+lora_alpha: 16
+lora_dropout: 0.05
+
+# In-context learning configuration
+kappa_min: 2.0
+kappa_max: 10.0
+C_min: 20  # Minimum number of in-context examples per context
+C_max: 100  # Maximum number of in-context examples per context
+# M: 1  # Number of test trials per cached context
+K: 8  # Number of autoregressive samples per test trial
+delay_durations: [1000]  # Possible delay durations (ms) to sample from
+
+# Training configuration
+n_steps: 30000  # Total number of training steps
+batch_size: 2
+learning_rate: 0.0001
+weight_decay: 0.01
+
+# Random seed
+seed: 42

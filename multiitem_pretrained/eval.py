@@ -195,7 +195,7 @@ def plot_results(true_orientations, predicted_orientations, errors, save_path='e
 if __name__ == "__main__":
     # Configuration
     checkpoint_path = "checkpoints/final"  # or specify epoch checkpoint
-    n_eval_trials = 500
+    n_eval_trials = 100
     
     # Load model
     model, tokenizer = load_model(checkpoint_path, config['model_name'])
