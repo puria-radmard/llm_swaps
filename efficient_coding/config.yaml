@@ -1,0 +1,32 @@
+# Training configuration
+save_base_dir: './runs_eff'
+device: 'cuda'  # 'cuda' or 'cpu'
+
+# Model architecture
+embed_dim: 64
+num_layers: 4
+num_heads: 1
+mlp_ratio: 2
+dropout: 0.1
+max_seq_len: 250
+
+# Data generation
+kappa_prior: 3.0
+kappa_stim: 10.0
+n_min: 3
+n_max: 10
+n_blocks_per_context: 20
+
+# Training
+objective: 'next_stimulus'  # 'next_stimulus' or 'block_mean'
+batch_size: 512
+learning_rate: 0.001
+num_steps: 50000
+grad_clip: null
+
+# Logging and evaluation
+logging_freq: 500
+num_test_batches: 20
+
+# Resume training (optional)
+resume_path: null  # Set to path of checkpoint directory to resume
