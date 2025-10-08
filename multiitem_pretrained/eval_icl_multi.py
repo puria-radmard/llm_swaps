@@ -265,8 +265,10 @@ def update_visualizations(results, config, save_dir):
             # Plot overall baseline uncertainty as shaded region
             baseline_mean = np.mean(all_baseline_kappas)
             baseline_std = np.std(all_baseline_kappas)
-            ax.axhspan(baseline_mean - baseline_std, baseline_mean + baseline_std,
-                      alpha=0.1, color='gray', label='Baseline ±1σ')
+
+            print('REMOVING BASELINE FOR NOW')
+            # ax.axhspan(baseline_mean - baseline_std, baseline_mean + baseline_std,
+            #           alpha=0.1, color='gray', label='Baseline ±1σ')
         
         # Plot model estimates for each p_correct
         for p_idx, true_p_correct in enumerate(p_correct_grid):
@@ -309,8 +311,9 @@ def update_visualizations(results, config, save_dir):
         if all_baseline_ps:
             baseline_mean = np.mean(all_baseline_ps)
             baseline_std = np.std(all_baseline_ps)
-            ax.axhspan(baseline_mean - baseline_std, baseline_mean + baseline_std,
-                      alpha=0.1, color='gray', label='Baseline ±1σ')
+            print('REMOVING BASELINE FOR NOW')
+            # ax.axhspan(baseline_mean - baseline_std, baseline_mean + baseline_std,
+            #           alpha=0.1, color='gray', label='Baseline ±1σ')
         
         # Plot model estimates for each kappa
         for k_idx, true_kappa in enumerate(kappa_grid):
@@ -416,18 +419,19 @@ def main():
     results = load_or_create_results(args.model_dir, kappa_grid, p_correct_grid, 
                                      context_grid, args.resume)
     
-    # Generate baseline parameter estimates if not already done
-    print("Generating baseline parameter estimates from true mixture...")
-    for true_kappa in tqdm(kappa_grid, desc="Baseline kappas"):
-        for true_p_correct in tqdm(p_correct_grid, desc=f"κ={true_kappa:.1f} p_correct", leave=False):
-            key = (true_kappa, true_p_correct)
-            if key not in results['baseline_params']:
-                baseline_estimates = generate_baseline_estimates(
-                    true_kappa, true_p_correct, config['N'],
-                    config['min_location_distance'], config['min_direction_distance']
-                )
-                results['baseline_params'][key] = baseline_estimates
-                print(f"κ={true_kappa:.2f}, p={true_p_correct:.2f}: baseline estimates = {baseline_estimates[:3]}...")
+    print('REMOVING BASELINE FOR NOW')
+    # # # Generate baseline parameter estimates if not already done
+    # # print("Generating baseline parameter estimates from true mixture...")
+    # # for true_kappa in tqdm(kappa_grid, desc="Baseline kappas"):
+    # #     for true_p_correct in tqdm(p_correct_grid, desc=f"κ={true_kappa:.1f} p_correct", leave=False):
+    # #         key = (true_kappa, true_p_correct)
+    # #         if key not in results['baseline_params']:
+    # #             baseline_estimates = generate_baseline_estimates(
+    # #                 true_kappa, true_p_correct, config['N'],
+    # #                 config['min_location_distance'], config['min_direction_distance']
+    # #             )
+    # #             results['baseline_params'][key] = baseline_estimates
+    # #             print(f"κ={true_kappa:.2f}, p={true_p_correct:.2f}: baseline estimates = {baseline_estimates[:3]}...")
     
     # Evaluate each grid point
     total_points = len(kappa_grid) * len(p_correct_grid) * len(context_grid)
@@ -471,6 +475,7 @@ def main():
                 with open(os.path.join(args.model_dir, 'eval_results.pkl'), 'wb') as f:
                     pickle.dump(results, f, protocol=4)
     
+    update_visualizations(results, config, args.model_dir)
     print(f"\nEvaluation complete! Results saved to {args.model_dir}")
     
     # Print summary

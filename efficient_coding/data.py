@@ -1,3 +1,4 @@
+from typing import Optional
 import torch
 import numpy as np
 import matplotlib.pyplot as plt
@@ -22,13 +23,15 @@ class HierarchicalVonMisesDataset(IterableDataset):
         n_min=3,
         n_max=10,
         n_blocks_per_context=5,
-        device='cpu'
+        prior_type='uniform',
+        device='cpu',
     ):
         self.kappa_prior = kappa_prior
         self.kappa_stim = kappa_stim
         self.n_min = n_min
         self.n_max = n_max
         self.n_blocks_per_context = n_blocks_per_context
+        self.prior_type = prior_type
         self.device = device
         
     def sample_von_mises(self, mu, kappa, size, radial_noise_sigma=0.1):
@@ -50,6 +53,17 @@ class HierarchicalVonMisesDataset(IterableDataset):
         """Convert angle to unit vector."""
         return np.array([np.cos(angle), np.sin(angle)])
     
+    def sample_context_angle(self):
+        if self.prior_type == 'uniform':
+            context_angle = np.random.uniform(0, 2*np.pi)
+        elif self.prior_type == 'cardinal':
+            # Sample from von Mises centered at 0 with kappa=3
+            vm_sample = np.random.vonmises(0, 3)
+            # Uniformly pick one of the four cardinal directions
+            cardinal_base = np.random.choice([0, np.pi/2, np.pi, 3*np.pi/2])
+            context_angle = (vm_sample + cardinal_base) % (2 * np.pi)
+        return context_angle
+    
     def generate_context(self, block_lengths):
         """
         Generate one context with specified block lengths.
@@ -61,7 +75,7 @@ class HierarchicalVonMisesDataset(IterableDataset):
             is_break: (seq_len,) boolean mask indicating break positions
         """
         # Sample context mean uniformly on circle
-        context_angle = np.random.uniform(0, 2*np.pi)
+        context_angle = self.sample_context_angle()
         
         stimuli_list = []
         targets_list = []
@@ -95,14 +109,20 @@ class HierarchicalVonMisesDataset(IterableDataset):
                 # For now, just predict [0, 0] (we'll handle this in loss)
                 targets_list.append(np.array([0.0, 0.0]))
         
-        stimuli = np.stack(stimuli_list)
-        targets = np.stack(targets_list)
-        block_values = np.stack(block_values_list)
-        is_break = np.array(is_break_list)
+        if len(block_lengths) > 0:
+            stimuli = np.stack(stimuli_list)
+            targets = np.stack(targets_list)
+            block_values = np.stack(block_values_list)
+            is_break = np.array(is_break_list)
+        else:
+            stimuli = np.zeros([0, 2])
+            targets = np.zeros([0, 2])
+            block_values = np.zeros(0,)
+            is_break = np.zeros(0,)
         
         return stimuli, targets, block_values, is_break, context_angle
     
-    def generate_batch(self, batch_size):
+    def generate_batch(self, batch_size, num_blocks: Optional[int] = None):
         """
         Generate a batch of contexts with same sequence structure.
         
@@ -113,11 +133,9 @@ class HierarchicalVonMisesDataset(IterableDataset):
             is_break: (batch_size, seq_len)
         """
         # Sample block lengths (same for all items in batch)
-        block_lengths = np.random.randint(
-            self.n_min, 
-            self.n_max + 1, 
-            size=self.n_blocks_per_context
-        )
+        if num_blocks is None:
+            num_blocks = self.n_blocks_per_context
+        block_lengths = np.random.randint(self.n_min, self.n_max + 1, size=num_blocks)
         
         batch_stimuli = []
         batch_targets = []
@@ -143,7 +161,6 @@ class HierarchicalVonMisesDataset(IterableDataset):
         batch_block_values = torch.tensor(np.stack(batch_block_values), dtype=torch.float32, device=self.device)
         batch_is_break = torch.tensor(np.stack(batch_is_break), dtype=torch.bool, device=self.device)
         prior_means = torch.tensor(np.stack(prior_means), dtype=torch.bool, device=self.device)
-
         
         return {
             'stimuli': batch_stimuli,
@@ -217,6 +234,7 @@ if __name__ == "__main__":
         kappa_stim=10.0,
         n_min=3,
         n_max=10,
+        prior_type='cardinal',
         n_blocks_per_context=21
     )
     

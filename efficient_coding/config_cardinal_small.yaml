@@ -3,8 +3,8 @@ save_base_dir: './runs_eff'
 device: 'cuda'  # 'cuda' or 'cpu'
 
 # Model architecture
-embed_dim: 64
-num_layers: 4
+embed_dim: 32
+num_layers: 3
 num_heads: 1
 mlp_ratio: 2
 dropout: 0.1
@@ -16,6 +16,7 @@ kappa_stim: 10.0
 n_min: 3
 n_max: 10
 n_blocks_per_context: 20
+prior_type: cardinal
 
 # Training
 objective: 'next_stimulus'  # 'next_stimulus' or 'block_mean'

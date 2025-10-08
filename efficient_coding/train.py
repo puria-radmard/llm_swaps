@@ -82,6 +82,7 @@ if __name__ == '__main__':
         n_min=config['n_min'],
         n_max=config['n_max'],
         n_blocks_per_context=config['n_blocks_per_context'],
+        prior_type=config['prior_type'],
         device=device
     )
     

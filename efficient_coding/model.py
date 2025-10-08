@@ -10,6 +10,7 @@ class ModelOutput:
     output: torch.Tensor  # [b, s, 2] - predicted next stimulus
     embeddings: List[torch.Tensor]  # [layer tensors of shape [b, s, d]]
     attn_weights: List[torch.Tensor]  # [layer tensors of shape [b, 1, s, s]]
+    mlp_hiddens: List[torch.Tensor]  # [layer tensors of shape [b, s, mlp_dim]]
 
 
 class TransformerBlock(nn.Module):
@@ -103,9 +104,11 @@ class TransformerBlock(nn.Module):
         x = x + attn_out
         
         # MLP with residual
-        x = x + self.mlp(self.ln2(x))
+        mlp_fan_out = self.mlp[0](self.ln2(x))
+        mlp_out = self.mlp[1:](mlp_fan_out)
+        x = x + mlp_out
         
-        return x, attn_weights
+        return x, attn_weights, mlp_fan_out
 
 
 class ContinuousTransformer(nn.Module):
@@ -202,14 +205,16 @@ class ContinuousTransformer(nn.Module):
         else:
             embeddings = []
         attn_weights = []
+        mlp_hiddens = []
         
         # Apply transformer blocks
         for block in self.blocks:
-            x, attn_w = block(x, mask=causal_mask)
+            x, attn_w, mlp_hidden = block(x, mask=causal_mask)
             
             if return_intermediates:
                 embeddings.append(x.clone() if retain_gradients else x.detach().clone())
-                attn_weights.append(attn_w.clone() if retain_gradients else x.detach().clone())
+                attn_weights.append(attn_w.clone() if retain_gradients else attn_w.detach().clone())
+                mlp_hiddens.append(mlp_hidden.clone() if retain_gradients else x.detach().clone())
         
         # Output projection
         output = self.output_proj(x)  # [b, s, 2]
@@ -217,7 +222,8 @@ class ContinuousTransformer(nn.Module):
         return ModelOutput(
             output=output,
             embeddings=embeddings,
-            attn_weights=attn_weights
+            attn_weights=attn_weights,
+            mlp_hiddens=mlp_hiddens
         )
 
 
